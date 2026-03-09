@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .admin-btn {
+            padding: 10px 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .admin-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .hero-section {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .hero-section h1 {
+            font-size: 48px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .event-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .detail-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        .attendee-counter {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .attendee-counter .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .attendee-counter .count {
+            font-size: 36px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section h2 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group input[required]::placeholder {
+            color: #a0aec0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .confirmation-section {
+            background: #f0fdf4;
+            padding: 40px;
+            border-radius: 12px;
+            border-left: 4px solid #16a34a;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confirmation-section.show {
+            display: block;
+        }
+
+        .confirmation-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .confirmation-section h2 {
+            color: #16a34a;
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .confirmation-section p {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .confirmation-details {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .confirmation-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .confirmation-detail:last-child {
+            border-bottom: none;
+        }
+
+        .detail-key {
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .detail-val {
+            color: #1a202c;
+            font-weight: 500;
+        }
+
+        .reset-btn {
+            padding: 12px 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .reset-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .description-section {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            margin-top: 40px;
+        }
+
+        .description-section h2 {
+            font-size: 24px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .description-section p {
+            color: #4b5563;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #4b5563;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .hero-section {
+                padding: 40px 20px;
+            }
+
+            .hero-section h1 {
+                font-size: 32px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-section,
+            .confirmation-section {
+                padding: 20px;
+            }
+
+            .event-details {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">📅 Event Hub</div>
+                <nav class="nav-links">
+                    <a href="#register">Register</a>
+                    <a href="#about">About</a>
+                    <button class="admin-btn" onclick="goToAdmin()">Admin Dashboard</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero-section">
+            <h1>Tech Summit 2026</h1>
+            <p style="font-size: 18px; color: #718096; margin-bottom: 30px;">Join industry leaders for an inspiring day of innovation and networking</p>
+            
+            <div class="event-details">
+                <div class="detail-card">
+                    <div class="detail-label">📅 Date</div>
+                    <div class="detail-value">May 15, 2026</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">🕐 Time</div>
+                    <div class="detail-value">9:00 AM - 5:00 PM</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">📍 Location</div>
+                    <div class="detail-value">San Francisco, CA</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-label">⏰ Deadline</div>
+                    <div class="detail-value" id="deadline">May 10, 2026</div>
+                </div>
+            </div>
+
+            <div class="attendee-counter">
+                <div class="label">Current Registrations</div>
+                <div class="count" id="attendeeCount">0</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div>
+                <div class="form-section" id="register">
+                    <h2>Register Now</h2>
+                    <form id="registrationForm" onsubmit="handleRegistration(event)">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="organization">Organization</label>
+                            <input type="text" id="organization" name="organization" placeholder="Your Company">
+                        </div>
+                        <button type="submit" class="submit-btn">Complete Registration</button>
+                    </form>
+                </div>
+
+                <div class="confirmation-section" id="confirmationSection">
+                    <div class="confirmation-icon">✅</div>
+                    <h2>Registration Confirmed!</h2>
+                    <p>Thank you for registering for Tech Summit 2026. A confirmation email has been sent to your email address.</p>
+                    
+                    <div class="confirmation-details">
+                        <div class="confirmation-detail">
+                            <span class="detail-key">Name:</span>
+                            <span class="detail-val" id="confirmName"></span>
+                        </div>
+                        <div class="confirmation-detail">
+                            <span class="detail-key">Email:</span>
+                            <span class="detail-val" id="confirmEmail"></span>
+                        </div>
+                        <div class="confirmation-detail">
+                            <span class="detail-key">Phone:</span>
+                            <span class="detail-val" id="confirmPhone"></span>
+                        </div>
+                        <div class="confirmation-detail">
+                            <span class="detail-key">Organization:</span>
+                            <span class="detail-val" id="confirmOrg"></span>
+                        </div>
+                    </div>
+
+                    <button class="reset-btn" onclick="resetForm()">Register Another Person</button>
+                </div>
+            </div>
+
+            <div class="description-section" id="about">
+                <h2>About This Event</h2>
+                <p>Tech Summit 2026 is an exclusive gathering of technology leaders, innovators, and entrepreneurs from around the world. This one-day event features keynote speeches, interactive workshops, and networking sessions.</p>
+                <p><strong>What to Expect:</strong></p>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 10px;">✨ Keynote presentations from industry pioneers</li>
+                    <li style="margin-bottom: 10px;">🤝 Networking opportunities with like-minded professionals</li>
+                    <li style="margin-bottom: 10px;">💡 Interactive workshops on emerging technologies</li>
+                    <li style="margin-bottom: 10px;">🎁 Exclusive swag and giveaways</li>
+                    <li style="margin-bottom: 10px;">🍔 Complimentary lunch and refreshments</li>
+                </ul>
+                <p style="margin-top: 20px;"><strong>Who Should Attend:</strong></p>
+                <p>Software developers, product managers, designers, entrepreneurs, and anyone passionate about technology and innovation.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Event Registration Hub. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
